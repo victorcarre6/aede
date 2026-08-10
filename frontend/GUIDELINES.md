@@ -125,14 +125,13 @@ Icons: **lucide-react**, sized with `size-4` (inline) / `size-7` (brand mark).
 
 ## 8. Deployment
 
-- **Static SPA** built to `dist/` and served by nginx — no backend unless you add
-  one. `nginx.conf` does SPA fallback (`try_files … /index.html`), gzip, and
-  long-cache on fingerprinted `/assets/`.
+- **Static SPA** built to `dist/` and served by nginx. `nginx.conf` does SPA
+  fallback, proxies `/api` (including SSE) to the Aede backend, disables buffering
+  for events, enables gzip, and long-caches fingerprinted `/assets/`.
 - **Multi-stage Docker** (`node:22-alpine` build → `nginx:1.27-alpine` serve),
-  `restart: unless-stopped`, healthcheck. Set the host port per project in
-  `docker-compose.yml`.
+  `restart: unless-stopped`, healthcheck. The host port comes from `HOST_PORT`.
 - **Assets are baked at build time.** Files in `public/` (e.g. `favicon.svg`) and
   anything under `src/` only reach a deployed container after a **rebuild** —
-  `rsync` the whole repo (not just changed files), then `docker compose up -d
-  --build`. Files used by components go in `src/assets/` (bundled/hashed);
+  copy the whole publishable repo, then rebuild both Compose services. Files used
+  by components go in `src/assets/` (bundled/hashed);
   `public/` is only for served-as-is files (favicon, robots.txt).

@@ -21,3 +21,8 @@ export function parseItems(data: unknown): Item[] {
     .map((x) => ({ id: String(x.id ?? ""), label: String(x.label ?? "") }));
 }
 ```
+
+Current modules: `api.ts` for typed HTTP calls, `sse.ts` for the live event stream,
+`downloads.ts` for queue reduction, `format.ts` for display helpers, and `types.ts` for
+backend DTO mirrors. Recommendation rendering stays in `components/`; only its transport and
+types belong here.

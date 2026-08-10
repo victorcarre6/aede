@@ -20,8 +20,8 @@ pytest tests/backend -q
 ## Frontend
 
 The `src/lib/` layer is pure and unit-testable (e.g. `downloads.ts` queue reducer,
-`format.ts`). The house template ships oxlint only; a `vitest` setup is on the backlog
-(`docs/ROADMAP.md`). For now the frontend is validated by strict `tsc -b` + `vite build`:
+`format.ts`). A `vitest` setup is not currently installed. For now the frontend is
+validated by strict `tsc -b` + `vite build`:
 
 ```bash
 cd frontend && npm run lint && npm run build
