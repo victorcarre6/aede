@@ -18,7 +18,7 @@ import { applyEvent, isActive, seedJob } from "./lib/downloads";
 import type { Queue } from "./lib/downloads";
 import { connectEvents } from "./lib/sse";
 import type { ConnState } from "./lib/sse";
-import type { Health, LibraryTrack } from "./lib/types";
+import type { Health, LibraryTrack, RecommendationSeed } from "./lib/types";
 
 type TabValue = "download" | "library" | "stats" | "settings";
 
@@ -48,6 +48,8 @@ export function App() {
   const [libraryVersion, setLibraryVersion] = useState(0);
   const [health, setHealth] = useState<Health | null>(null);
   const [playing, setPlaying] = useState<LibraryTrack | null>(null);
+  const [recommendationSeed, setRecommendationSeed] =
+    useState<RecommendationSeed | null>(null);
 
   const refreshHealth = useCallback(() => {
     api.health().then(setHealth).catch(() => setHealth(null));
@@ -66,6 +68,18 @@ export function App() {
           setQueue((q) => applyEvent(q, event));
         } else if (event.type === "library_changed") {
           setLibraryVersion((v) => v + 1);
+        } else if (
+          event.type === "download_completed" &&
+          typeof event.title === "string" &&
+          typeof event.artist === "string"
+        ) {
+          setRecommendationSeed({
+            title: event.title,
+            artist: event.artist,
+            album: typeof event.album === "string" ? event.album : "",
+            cover_url:
+              typeof event.cover_url === "string" ? event.cover_url : null,
+          });
         }
       },
     });
@@ -96,7 +110,7 @@ export function App() {
             <div className="flex size-7 items-center justify-center rounded-lg bg-brand text-brand-foreground">
               <Music2 className="size-4" />
             </div>
-            <span className="font-semibold">spotdl-web</span>
+            <span className="font-semibold">Aede</span>
           </div>
           <div className="flex items-center gap-2">
             {downloadsDisabled && <Pill tone="warning">downloads off</Pill>}
@@ -132,6 +146,7 @@ export function App() {
           {tab === "download" && (
             <DownloadTab
               queue={queue}
+              recommendationSeed={recommendationSeed}
               downloaderReady={!!health?.downloader_ready}
               onStartJob={startJob}
               onClearFinished={clearFinished}

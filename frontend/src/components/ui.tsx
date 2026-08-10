@@ -175,7 +175,7 @@ export const Code = ({ children }: { children: ReactNode }) => (
 );
 
 /* --------------------------------------------------------------------------
- * Media / progress (spotdl-web additions)
+ * Media / progress (Aede additions)
  * ------------------------------------------------------------------------ */
 
 const PROGRESS_TONE: Record<Tone, string> = {

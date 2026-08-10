@@ -24,7 +24,7 @@ from config import (
 from events import EventBus
 from services.store import Store
 
-logger = logging.getLogger("spotdl_web.engine")
+logger = logging.getLogger("aede.engine")
 
 
 def _g(obj: Any, name: str, default: Any = None) -> Any:
@@ -47,6 +47,7 @@ class Engine:
         self.jobs: Dict[str, Dict[str, Any]] = {}
         self._song_cache: Dict[str, Any] = {}  # url/query -> spotdl Song
         self._url_job: Dict[str, str] = {}  # song url -> job id
+        self._recommendations: Any = None
 
     # --- lifecycle -------------------------------------------------------------
 
@@ -249,6 +250,21 @@ class Engine:
 
         return await self.loop.run_in_executor(None, _do)
 
+    async def recommend(
+        self, title: str, artist: str, album: str = ""
+    ) -> Dict[str, Any]:
+        """Discover related music with spotDL's existing anonymous YTMusic client."""
+        assert self.loop is not None
+        if self._recommendations is None:
+            from spotdl.utils.search import get_ytm_client
+
+            from services.recommendations import RecommendationService
+
+            self._recommendations = RecommendationService(get_ytm_client)
+        return await self.loop.run_in_executor(
+            None, lambda: self._recommendations.get(title, artist, album)
+        )
+
     # --- jobs ------------------------------------------------------------------
 
     async def start_job(
@@ -305,7 +321,18 @@ class Engine:
             except OSError:
                 size = 0
             self.store.record_download(self.song_to_record(song, path, size))
+            self._emit_song(job_id, song, 100, "Done")
             self.bus.publish_threadsafe({"type": "library_changed"})
+            self.bus.publish_threadsafe(
+                {
+                    "type": "download_completed",
+                    "url": url,
+                    "title": _g(song, "name", "") or "",
+                    "artist": _g(song, "artist", "") or "",
+                    "album": _g(song, "album_name", "") or "",
+                    "cover_url": _g(song, "cover_url"),
+                }
+            )
         else:
             self._emit_song(job_id, song, 100, "Failed")
 
