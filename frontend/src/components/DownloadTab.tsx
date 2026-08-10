@@ -12,6 +12,8 @@ import {
 import type { Queue } from "../lib/downloads";
 import { formatDuration } from "../lib/format";
 import type { Song } from "../lib/types";
+import type { RecommendationSeed } from "../lib/types";
+import { RecommendationsPanel } from "./RecommendationsPanel";
 import { SongCard } from "./SongCard";
 import {
   Button,
@@ -27,6 +29,7 @@ import {
 
 interface Props {
   queue: Queue;
+  recommendationSeed: RecommendationSeed | null;
   downloaderReady: boolean;
   onStartJob: (queries: string[], name?: string) => Promise<void>;
   onClearFinished: () => void;
@@ -40,6 +43,7 @@ const EXAMPLES = [
 
 export function DownloadTab({
   queue,
+  recommendationSeed,
   downloaderReady,
   onStartJob,
   onClearFinished,
@@ -56,9 +60,10 @@ export function DownloadTab({
   const summary = useMemo(() => summarize(items), [items]);
   const overall = overallProgress(items);
 
-  const fetchTracks = async () => {
-    const q = query.trim();
+  const fetchTracks = async (requestedQuery?: string) => {
+    const q = (requestedQuery ?? query).trim();
     if (!q) return;
+    setQuery(q);
     setLoading(true);
     setError(null);
     setResults(null);
@@ -129,7 +134,7 @@ export function DownloadTab({
             className="h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-brand"
           />
           <Button
-            onClick={fetchTracks}
+            onClick={() => void fetchTracks()}
             disabled={loading || !query.trim()}
             iconStart={loading ? <Spinner /> : <Search className="size-4" />}
           >
@@ -149,6 +154,13 @@ export function DownloadTab({
           </div>
         )}
       </Card>
+
+      {recommendationSeed && (
+        <RecommendationsPanel
+          seed={recommendationSeed}
+          onSearch={(suggestion) => void fetchTracks(suggestion)}
+        />
+      )}
 
       {/* Resolved track picker */}
       {results && (

@@ -14,7 +14,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _BACKEND = _ROOT / "backend"
 sys.path.insert(0, str(_BACKEND))
 
-_TMP = Path(tempfile.mkdtemp(prefix="spotdlweb-test-"))
+_TMP = Path(tempfile.mkdtemp(prefix="aede-test-"))
 os.environ["DATA_DIR"] = str(_TMP / "data")
 os.environ["DOWNLOAD_DIR"] = str(_TMP / "music")
 os.environ.pop("SPOTDL_COOKIE_PATH", None)

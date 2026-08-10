@@ -1,4 +1,4 @@
-"""spotdl-web FastAPI backend: resolve, download (with live SSE progress), library,
+"""Aede FastAPI backend: resolve, download (with live SSE progress), library,
 in-app audio streaming, analytics, and settings."""
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from models import (
     JobReq,
     JobResp,
     LibraryTrack,
+    RecommendationResp,
     ResolveReq,
     ResolveResp,
     Settings,
@@ -66,7 +67,7 @@ async def lifespan(_: FastAPI):
     store.close()
 
 
-app = FastAPI(title="spotdl-web", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Aede", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -122,6 +123,20 @@ async def resolve(req: ResolveReq):
         raise HTTPException(502, f"Could not resolve: {exc}") from exc
     dtos = [SongDTO(**engine.song_to_dto(s)) for s in songs]
     return ResolveResp(query=query, count=len(dtos), songs=dtos)
+
+
+@app.get("/api/recommendations", response_model=RecommendationResp)
+async def recommendations(title: str, artist: str, album: str = ""):
+    title = title.strip()
+    artist = artist.strip()
+    if not title or not artist:
+        raise HTTPException(400, "Title and artist are required")
+    try:
+        return await engine.recommend(title, artist, album.strip())
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(502, f"Recommendations unavailable: {exc}") from exc
 
 
 # --- jobs ----------------------------------------------------------------------
@@ -268,7 +283,7 @@ def download_zip(req: ZipReq):
     if not resolved:
         raise HTTPException(404, "No valid files selected")
 
-    tmp = tempfile.NamedTemporaryFile(prefix="spotdl-web-", suffix=".zip", delete=False)
+    tmp = tempfile.NamedTemporaryFile(prefix="aede-", suffix=".zip", delete=False)
     tmp.close()
     used: set = set()
     # ZIP_STORED: audio is already compressed, so skip the extra CPU.
@@ -286,7 +301,7 @@ def download_zip(req: ZipReq):
 
     return FileResponse(
         tmp.name,
-        filename="spotdl-web.zip",
+        filename="aede.zip",
         media_type="application/zip",
         background=BackgroundTask(os.unlink, tmp.name),
     )

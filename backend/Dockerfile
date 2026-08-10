@@ -19,7 +19,7 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
-# Align with Atlas host user (uid/gid 1000 = vika) so mounted volumes stay writable.
+# Use a non-root uid/gid commonly compatible with host-mounted volumes.
 RUN useradd -m -u 1000 app \
     && mkdir -p /app/music /app/data \
     && chown -R app:app /app

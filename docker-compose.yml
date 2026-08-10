@@ -1,8 +1,8 @@
 services:
   backend:
     build: ./backend
-    image: spotdl-web-backend:latest
-    container_name: spotdl-backend
+    image: aede-backend:latest
+    container_name: aede-backend
     environment:
       - DOWNLOAD_DIR=/app/music
       - DATA_DIR=/app/data
@@ -20,9 +20,9 @@ services:
 
   frontend:
     build: ./frontend
-    image: spotdl-web-frontend:latest
-    container_name: spotdl-web
-    # Host port per project. On Atlas: 1902.
+    image: aede-frontend:latest
+    container_name: aede-frontend
+    # Host port can be overridden in .env.
     ports:
       - "${HOST_PORT:-1902}:8080"
     depends_on:

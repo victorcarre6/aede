@@ -1,10 +1,12 @@
-/** Typed HTTP client for the spotdl-web backend. Pure — no React. */
+/** Typed HTTP client for the Aede backend. Pure — no React. */
 
 import type {
   Health,
   Job,
   LibraryTrack,
   Options,
+  Recommendations,
+  RecommendationSeed,
   ResolveResp,
   Settings,
   Song,
@@ -43,6 +45,13 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ query }),
     }),
+
+  recommendations: (seed: RecommendationSeed) =>
+    req<Recommendations>(
+      `/recommendations?title=${encodeURIComponent(seed.title)}` +
+        `&artist=${encodeURIComponent(seed.artist)}` +
+        `&album=${encodeURIComponent(seed.album)}`,
+    ),
 
   createJob: (queries: string[], name?: string) =>
     req<Job>("/jobs", {

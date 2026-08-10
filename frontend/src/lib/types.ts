@@ -38,6 +38,29 @@ export interface ResolveResp {
   songs: Song[];
 }
 
+export interface RecommendationSeed {
+  title: string;
+  artist: string;
+  album: string;
+  cover_url: string | null;
+}
+
+export interface RecommendationItem {
+  kind: "song" | "artist" | "album";
+  title: string;
+  subtitle: string;
+  cover_url: string | null;
+  query: string;
+}
+
+export interface Recommendations {
+  seed_title: string;
+  seed_artist: string;
+  songs: RecommendationItem[];
+  artists: RecommendationItem[];
+  albums: RecommendationItem[];
+}
+
 export interface JobSong {
   url: string;
   name: string;
@@ -122,6 +145,14 @@ export interface Options {
 export type SSEEvent =
   | { type: "hello" }
   | { type: "library_changed" }
+  | {
+      type: "download_completed";
+      url?: string | null;
+      title?: string;
+      artist?: string;
+      album?: string;
+      cover_url?: string | null;
+    }
   | { type: "job_update"; job_id?: string; status?: string }
   | {
       type: "song_update";

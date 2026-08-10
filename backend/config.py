@@ -1,5 +1,5 @@
 """
-Configuration for spotdl-web.
+Configuration for Aede.
 
 Two layers:
 - **Environment** (fixed at deploy time): where music/data/cookies live.
@@ -30,7 +30,7 @@ def _env_path(name: str, default: Path) -> Path:
 DATA_DIR = _env_path("DATA_DIR", BASE_DIR.parent / "data")
 DOWNLOAD_DIR = _env_path("DOWNLOAD_DIR", DATA_DIR / "music")
 SETTINGS_FILE = DATA_DIR / "settings.json"
-DB_PATH = DATA_DIR / "spotdl-web.db"
+DB_PATH = DATA_DIR / "aede.db"
 SPOTIFY_CACHE = DATA_DIR / ".spotipy"
 
 # --- Choice lists (kept in sync with spotdl) -----------------------------------

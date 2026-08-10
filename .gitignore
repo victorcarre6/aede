@@ -66,5 +66,10 @@ Thumbs.db
 *.tmp
 *.temp
 *~
+
+# Local project notes and coding-agent configuration
 CLAUDE.md
 docs/
+.agents/
+.codex/
+.claude/

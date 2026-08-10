@@ -98,7 +98,7 @@ export function LibraryTab({ version, playingPath, onPlay }: Props) {
       } else {
         const blob = await zipBlob(paths);
         const url = URL.createObjectURL(blob);
-        browserDownload(url, "spotdl-web.zip");
+        browserDownload(url, "aede.zip");
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }
     } catch (e) {

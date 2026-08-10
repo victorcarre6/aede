@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -38,6 +38,24 @@ class ResolveResp(BaseModel):
     query: str
     count: int
     songs: List[SongDTO]
+
+
+class RecommendationItem(BaseModel):
+    """A YouTube Music discovery result that can be searched through spotDL."""
+
+    kind: Literal["song", "artist", "album"]
+    title: str
+    subtitle: str = ""
+    cover_url: Optional[str] = None
+    query: str
+
+
+class RecommendationResp(BaseModel):
+    seed_title: str
+    seed_artist: str
+    songs: List[RecommendationItem] = Field(default_factory=list)
+    artists: List[RecommendationItem] = Field(default_factory=list)
+    albums: List[RecommendationItem] = Field(default_factory=list)
 
 
 class JobReq(BaseModel):
