@@ -1,0 +1,3 @@
+# spotdl pulls in everything we need transitively: fastapi (~0.103), uvicorn (~0.23),
+# pydantic v2, mutagen, yt-dlp, spotipy, ffmpeg-python helpers, etc.
+spotdl>=4.2,<5

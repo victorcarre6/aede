@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: ./backend
+    image: spotdl-web-backend:latest
+    container_name: spotdl-backend
+    environment:
+      - DOWNLOAD_DIR=/app/music
+      - DATA_DIR=/app/data
+      - SPOTDL_COOKIE_PATH=/app/config/cookies.txt
+      - THREADS=${THREADS:-4}
+    volumes:
+      # Where downloaded audio lands on the host (point this at your library).
+      - ${MUSIC_DIR:-./data/music}:/app/music
+      # cookies.txt for the YouTube anti-bot workaround (read-only).
+      - ${CONFIG_DIR:-./data/config}:/app/config:ro
+      # SQLite history + settings + spotify cache — bind-mounted so it's visible
+      # on the host in ./data (alongside your music), not hidden in a Docker volume.
+      - ./data:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: spotdl-web-frontend:latest
+    container_name: spotdl-web
+    # Host port per project. On Atlas: 1902.
+    ports:
+      - "${HOST_PORT:-1902}:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
