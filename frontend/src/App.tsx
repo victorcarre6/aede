@@ -1,4 +1,4 @@
-import { Music2 } from "lucide-react";
+import { House, Music2 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import { AudioPlayer } from "./components/AudioPlayer";
@@ -105,11 +105,21 @@ export function App() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-lg bg-brand text-brand-foreground">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-brand text-brand-foreground">
               <Music2 className="size-4" />
             </div>
+            <a
+              href="http://192.168.1.50:3141"
+              target="_blank"
+              rel="noreferrer"
+              title="Ouvrir l'accueil Atlas"
+              aria-label="Ouvrir l'accueil Atlas"
+              className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <House className="size-4" />
+            </a>
             <span className="font-semibold">Aede</span>
           </div>
           <div className="flex items-center gap-2">
@@ -133,7 +143,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
         <Tabs<TabValue>
           items={TAB_ITEMS}
           value={tab}
