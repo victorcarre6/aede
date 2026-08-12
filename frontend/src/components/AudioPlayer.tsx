@@ -63,7 +63,7 @@ export function AudioPlayer({
         }
         onEnded={() => setPlaying(false)}
       />
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-2.5">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-2.5">
         <Thumb src={track.cover_url} alt={track.title} size="sm" />
         <div className="w-40 min-w-0">
           <div className="truncate text-sm font-medium text-foreground">
